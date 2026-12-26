@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier catalogue</title>
+<title>Atelier — AR product catalogue</title>
+<meta name="description" content="Turn, restyle and place three products in your own room with your iPhone or Android phone. No app needed.">
+<meta name="theme-color" content="#131a22">
+<meta property="og:title" content="Atelier — AR product catalogue">
+<meta property="og:description" content="See each product in your own room with your phone. No app needed.">
+<meta property="og:image" content="img/stride.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Archivo;src:url(lib/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
 :root{--ink:#131a22;--paper:#f3f1ec;--mute:#9aa3ad;--line:#2b343f}
@@ -12,23 +18,24 @@ body{background:var(--ink);color:var(--paper);font-family:Archivo,system-ui,sans
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--accent,#d9b26f);outline-offset:3px}
 [hidden]{display:none!important}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,4vw,56px)}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:20px clamp(18px,4vw,56px)}
 .logo{font-weight:850;font-stretch:125%;font-size:20px}
-header nav{display:flex;gap:22px;font-size:14px;color:var(--mute)}
+header nav{display:flex;gap:clamp(14px,4vw,22px);font-size:14px;color:var(--mute)}
 header nav a[aria-current]{color:var(--paper)}
 #menu{padding:0 clamp(18px,4vw,56px) 40px}
-h1{font-size:clamp(38px,5.5vw,76px);font-stretch:125%;font-weight:850;line-height:.95;letter-spacing:-.02em;margin:3vh 0 4vh}
+h1{font-size:clamp(38px,5.5vw,76px);font-stretch:125%;font-weight:850;line-height:.95;letter-spacing:-.02em;margin:3vh 0 16px}
+.lede{color:var(--mute);font-size:17px;line-height:1.5;max-width:46ch;margin-bottom:32px}
 .items{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.item{position:relative;display:block;height:66vh;min-height:420px;overflow:hidden;border-bottom:6px solid var(--accent)}
-.item img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.item{display:flex;flex-direction:column;background:#1b232d;border-radius:18px;overflow:hidden;border-bottom:5px solid var(--accent)}
+.item figure{aspect-ratio:4/3;overflow:hidden;background:radial-gradient(circle at 50% 40%,#f4f4f3,#d3d4d5)}
+.item img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .item:hover img{transform:scale(1.04)}
-.item div{position:absolute;inset:auto 0 0;padding:80px 22px 20px;background:linear-gradient(transparent,#0c1016e8)}
-.item h2{font-size:clamp(28px,3vw,44px);font-stretch:110%;line-height:1}
-.item p{margin-top:6px;color:#d5d9de}
-.item.studio{background:radial-gradient(circle at 50% 40%,#f4f4f4,#bfc3c8)}
-.item.studio img{object-fit:contain;padding:6% 6% 20%}
+.item div{padding:18px 20px 20px}
+.item h2{font-size:clamp(26px,2.6vw,36px);font-stretch:110%;line-height:1}
+.item p{margin-top:6px;color:#c3c9d0}
+.item.studio img{object-fit:contain;padding:4%}
 #product{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);min-height:calc(100svh - 66px)}
-.stage{position:relative;background:radial-gradient(circle at 50% 42%,#fbfaf8,#cfccc6);min-height:58svh}
+.stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#fbfaf8,#cfccc6);min-height:58svh}
 model-viewer{position:absolute;inset:0;width:100%;height:100%;--progress-bar-color:var(--accent)}
 .info{padding:clamp(22px,3.5vw,52px);display:flex;flex-direction:column;gap:26px}
 .info h2{font-size:clamp(44px,5vw,76px);font-stretch:118%;font-weight:850;line-height:.95}
@@ -42,43 +49,49 @@ legend{float:left;width:100%;margin-bottom:12px;font-size:14px;color:var(--mute)
 .ar{font:700 18px Archivo,sans-serif;background:var(--accent);color:var(--ink);border:0;padding:18px;width:100%;cursor:pointer;margin-top:auto}
 .stage .ar{position:absolute;left:16px;right:16px;bottom:16px;width:auto}
 .hint{color:var(--mute);font-size:14px;line-height:1.5}
+.phone{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding-top:18px}
+.phone svg{width:116px;height:116px;flex:none;background:#fff;border-radius:10px;padding:6px}
+.alert{position:absolute;left:16px;right:16px;top:16px;background:#131a22ee;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
 @media(max-width:820px){
- .items{grid-template-columns:1fr}.item{height:300px;min-height:0}
+ .items{grid-template-columns:1fr}
  #product{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="module" src="lib/model-viewer.min.js"></script>
+<script src="lib/qrcode.js" defer></script>
 </head>
 <body>
 <header><a class="logo" href="#">ATELIER</a><nav id="nav" aria-label="Products"></nav></header>
-<main id="menu"><h1>See it in<br>your space.</h1><div class="items" id="items"></div></main>
+<main id="menu"><h1>See it in<br>your space.</h1><p class="lede">Pick a product, choose a finish, then place it in your room with your iPhone or Android phone. No app needed.</p><div class="items" id="items"></div></main>
 <main id="product" hidden>
   <div class="stage">
-    <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral">
+    <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" camera-controls ar-placement="floor" max-camera-orbit="auto auto 200%" touch-action="pan-y" shadow-intensity="1" environment-image="neutral">
       <button slot="ar-button" class="ar">View in AR</button>
     </model-viewer>
+    <p class="alert" id="alert" role="status" hidden></p>
   </div>
   <div class="info">
     <div><h2 id="name"></h2><p class="kind" id="kind"></p></div>
     <div id="options"></div>
-    <p class="hint">Drag to rotate, pinch or scroll to zoom. To place it in your room, open this page on a phone and press View in AR.</p>
+    <p class="hint" id="hint"></p>
+    <div class="phone" id="phone" hidden><div id="qr"></div><p class="hint">Scan this with your phone camera to open the same product and place it in your room.</p></div>
   </div>
 </main>
 <script>
 const P={
- stride:{name:'Stride Pro',kind:'The everyday high-top',accent:'#e0784f',img:'img/stride.jpg',orbit:'-70deg 70deg auto',
+ stride:{name:'Stride Pro',kind:'The everyday high-top',accent:'#e0784f',img:'img/stride.jpg',orbit:'-70deg 70deg 112%',
    opts:[{label:'Finish',mat:'M_Sneaker',list:[['Original','#3b2a22','shoe-original'],['Black','#111','shoe-black'],['White','#eee','shoe-white']]}]},
- nexus:{name:'Nexus',kind:'The chronograph',accent:'#d9b26f',img:'img/nexus.jpg',orbit:'25deg 75deg auto',
+ nexus:{name:'Nexus',kind:'The chronograph',accent:'#d9b26f',img:'img/nexus.jpg',orbit:'25deg 75deg 115%',
    opts:[{label:'Case',mat:'cuerpo',list:[['Original','#777d84','case-original'],['Black','#151515','case-black'],['Gold','#c89b3c','case-gold'],['Silver','#c9ccd1','case-silver']]},
          {label:'Strap',mat:'correa',list:[['Original','#6b4028','strap-original'],['Black','#151515','strap-black'],['Silver','#c9ccd1','strap-silver']]}]},
- aero:{name:'Aero X1',kind:'Over-ear headphones',accent:'#8fb7d9',img:'img/aero.png',studio:true,orbit:'35deg 75deg auto',
+ aero:{name:'Aero X1',kind:'Over-ear headphones',accent:'#8fb7d9',img:'img/aero.png',studio:true,orbit:'35deg 75deg 125%',
    opts:[{label:'Finish',mat:'Material.001',list:[['Black','#1b1c20',[.018,.019,.022,1]],['Silver','#c9ccd1',[.55,.57,.6,1]],['Navy','#223253',[.015,.03,.09,1]]]}]}
 };
 const $=id=>document.getElementById(id), mv=$('mv'), chosen={};
 for(const [k,p] of Object.entries(P)){
   $('nav').insertAdjacentHTML('beforeend',`<a href="#${k}">${p.name}</a>`);
-  $('items').insertAdjacentHTML('beforeend',`<a class="item${p.studio?' studio':''}" href="#${k}" style="--accent:${p.accent}"><img src="${p.img}" alt=""><div><h2>${p.name}</h2><p>${p.kind}</p></div></a>`);
+  $('items').insertAdjacentHTML('beforeend',`<a class="item${p.studio?' studio':''}" href="#${k}" style="--accent:${p.accent}"><figure><img src="${p.img}" alt=""></figure><div><h2>${p.name}</h2><p>${p.kind}</p></div></a>`);
 }
 async function apply(o,v){
   const m=mv.model&&mv.model.materials.find(m=>m.name===o.mat); if(!m)return;
@@ -90,6 +103,7 @@ function route(){
   $('menu').hidden=!!p; $('product').hidden=!p;
   document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,0); if(!p)return;
+  $('alert').hidden=true; arHelp();
   document.documentElement.style.setProperty('--accent',p.accent);
   $('name').textContent=p.name; $('kind').textContent=p.kind;
   mv.alt='3D model of '+p.name; mv.cameraOrbit=p.orbit; mv.src=`models/${k}.glb`;
@@ -105,7 +119,21 @@ function route(){
     return f;
   }));
 }
-mv.addEventListener('load',()=>{const k=location.hash.slice(1);P[k]?.opts.forEach(o=>apply(o,chosen[k+o.label]))});
+// Tell people how to get to AR when this device or browser can't start it.
+function arHelp(){
+  const touch=matchMedia('(pointer: coarse)').matches, ready=mv.canActivateAR;
+  $('hint').textContent='Drag to rotate, pinch or scroll to zoom. '+(ready
+    ? 'Press View in AR, then point your camera at the floor or a table.'
+    : touch ? "This browser can't start AR. Open the page in Safari on iPhone or Chrome on Android, not inside another app."
+            : 'AR works on iPhone and Android phones.');
+  const show=!ready&&!touch&&typeof qrcode==='function'&&location.protocol.startsWith('http');
+  $('phone').hidden=!show;
+  if(show){const q=qrcode(0,'M');q.addData(location.href);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0});}
+}
+function warn(text){$('alert').textContent=text;$('alert').hidden=false}
+mv.addEventListener('load',()=>{const k=location.hash.slice(1);P[k]?.opts.forEach(o=>apply(o,chosen[k+o.label]));arHelp()});
+mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')warn("AR couldn't start. Allow camera access, and on Android check that Google Play Services for AR is installed.")});
+mv.addEventListener('error',e=>{if(e.detail?.type==='loadfailure')warn("The 3D model didn't load. Check your connection and refresh the page.")});
 addEventListener('hashchange',route); route();
 </script>
 </body>
