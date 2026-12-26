@@ -24,7 +24,8 @@ header nav{display:flex;gap:clamp(14px,4vw,22px);font-size:14px;color:var(--mute
 header nav a[aria-current]{color:var(--paper)}
 #menu{padding:0 clamp(18px,4vw,56px) 40px}
 h1{font-size:clamp(38px,5.5vw,76px);font-stretch:125%;font-weight:850;line-height:.95;letter-spacing:-.02em;margin:3vh 0 16px}
-.lede{color:var(--mute);font-size:17px;line-height:1.5;max-width:46ch;margin-bottom:32px}
+.lede{color:var(--mute);font-size:17px;line-height:1.5;max-width:46ch;margin-bottom:22px}
+.try{display:block;max-width:320px;text-align:center;margin-bottom:32px;--accent:var(--paper)}
 .items{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .item{display:flex;flex-direction:column;background:#1b232d;border-radius:18px;overflow:hidden;border-bottom:5px solid var(--accent)}
 .item figure{aspect-ratio:4/3;overflow:hidden;background:radial-gradient(circle at 50% 40%,#f4f4f3,#d3d4d5)}
@@ -33,6 +34,7 @@ h1{font-size:clamp(38px,5.5vw,76px);font-stretch:125%;font-weight:850;line-heigh
 .item div{padding:18px 20px 20px}
 .item h2{font-size:clamp(26px,2.6vw,36px);font-stretch:110%;line-height:1}
 .item p{margin-top:6px;color:#c3c9d0}
+.item span{display:block;margin-top:14px;padding:13px;text-align:center}
 .item.studio img{object-fit:contain;padding:4%}
 #product{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);min-height:calc(100svh - 66px)}
 .stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#fbfaf8,#cfccc6);min-height:58svh}
@@ -46,9 +48,11 @@ legend{float:left;width:100%;margin-bottom:12px;font-size:14px;color:var(--mute)
 .sw button{font:inherit;font-size:14px;display:flex;align-items:center;gap:9px;background:none;color:inherit;border:1px solid var(--line);border-radius:40px;padding:7px 14px 7px 7px;cursor:pointer}
 .sw i{width:24px;height:24px;border-radius:50%;background:var(--c);border:1px solid #fff4}
 .sw button[aria-pressed=true]{border-color:var(--paper);background:#fff1}
-.ar{font:700 18px Archivo,sans-serif;background:var(--accent);color:var(--ink);border:0;padding:18px;width:100%;cursor:pointer;margin-top:auto}
+.ar{font:700 18px Archivo,sans-serif;background:var(--accent,#d9b26f);color:var(--ink);border:0;border-radius:40px;padding:18px;width:100%;cursor:pointer}
 .stage .ar{position:absolute;left:16px;right:16px;bottom:16px;width:auto}
 .hint{color:var(--mute);font-size:14px;line-height:1.5}
+.phone.pulse{animation:pulse 1.2s}
+@keyframes pulse{30%{background:#fff2;box-shadow:0 0 0 10px #fff2}}
 .phone{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding-top:18px}
 .phone svg{width:116px;height:116px;flex:none;background:#fff;border-radius:10px;padding:6px}
 .alert{position:absolute;left:16px;right:16px;top:16px;background:#131a22ee;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
@@ -63,12 +67,13 @@ legend{float:left;width:100%;margin-bottom:12px;font-size:14px;color:var(--mute)
 </head>
 <body>
 <header><a class="logo" href="#">ATELIER</a><nav id="nav" aria-label="Products"></nav></header>
-<main id="menu"><h1>See it in<br>your space.</h1><p class="lede">Pick a product, choose a finish, then place it in your room with your iPhone or Android phone. No app needed.</p><div class="items" id="items"></div></main>
+<main id="menu"><h1>See it in<br>your space.</h1><p class="lede">Pick a product, choose a finish, then place it in your room with your iPhone or Android phone. No app needed.</p><a class="ar try" href="#stride">Try with AR</a><div class="items" id="items"></div></main>
 <main id="product" hidden>
   <div class="stage">
     <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" camera-controls ar-placement="floor" max-camera-orbit="auto auto 200%" touch-action="pan-y" shadow-intensity="1" environment-image="neutral">
-      <button slot="ar-button" class="ar">View in AR</button>
+      <button slot="ar-button" class="ar">Try with AR</button>
     </model-viewer>
+    <button type="button" class="ar" id="noar" hidden>Try with AR</button>
     <p class="alert" id="alert" role="status" hidden></p>
   </div>
   <div class="info">
@@ -91,7 +96,7 @@ const P={
 const $=id=>document.getElementById(id), mv=$('mv'), chosen={};
 for(const [k,p] of Object.entries(P)){
   $('nav').insertAdjacentHTML('beforeend',`<a href="#${k}">${p.name}</a>`);
-  $('items').insertAdjacentHTML('beforeend',`<a class="item${p.studio?' studio':''}" href="#${k}" style="--accent:${p.accent}"><figure><img src="${p.img}" alt=""></figure><div><h2>${p.name}</h2><p>${p.kind}</p></div></a>`);
+  $('items').insertAdjacentHTML('beforeend',`<a class="item${p.studio?' studio':''}" href="#${k}" style="--accent:${p.accent}"><figure><img src="${p.img}" alt=""></figure><div><h2>${p.name}</h2><p>${p.kind}</p><span class="ar">Try with AR</span></div></a>`);
 }
 async function apply(o,v){
   const m=mv.model&&mv.model.materials.find(m=>m.name===o.mat); if(!m)return;
@@ -103,10 +108,11 @@ function route(){
   $('menu').hidden=!!p; $('product').hidden=!p;
   document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,0); if(!p)return;
-  $('alert').hidden=true; arHelp();
+  $('alert').hidden=true; $('noar').hidden=true;
   document.documentElement.style.setProperty('--accent',p.accent);
   $('name').textContent=p.name; $('kind').textContent=p.kind;
   mv.alt='3D model of '+p.name; mv.cameraOrbit=p.orbit; mv.src=`models/${k}.glb`;
+  arHelp();
   $('options').replaceChildren(...p.opts.map(o=>{
     const f=document.createElement('fieldset'), key=k+o.label; chosen[key]??=o.list[0];
     f.innerHTML=`<legend>${o.label}</legend><div class="sw"></div>`;
@@ -122,14 +128,21 @@ function route(){
 // Tell people how to get to AR when this device or browser can't start it.
 function arHelp(){
   const touch=matchMedia('(pointer: coarse)').matches, ready=mv.canActivateAR;
+  $('noar').hidden=ready||!mv.loaded;
   $('hint').textContent='Drag to rotate, pinch or scroll to zoom. '+(ready
-    ? 'Press View in AR, then point your camera at the floor or a table.'
+    ? 'Press Try with AR, then point your camera at the floor or a table.'
     : touch ? "This browser can't start AR. Open the page in Safari on iPhone or Chrome on Android, not inside another app."
             : 'AR works on iPhone and Android phones.');
   const show=!ready&&!touch&&typeof qrcode==='function'&&location.protocol.startsWith('http');
   $('phone').hidden=!show;
   if(show){const q=qrcode(0,'M');q.addData(location.href);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0});}
 }
+// Where AR can't start, the button says why, or points to the QR code.
+$('noar').onclick=()=>{
+  if($('phone').hidden)return warn($('hint').textContent);
+  const box=$('phone'); box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
 function warn(text){$('alert').textContent=text;$('alert').hidden=false}
 mv.addEventListener('load',()=>{const k=location.hash.slice(1);P[k]?.opts.forEach(o=>apply(o,chosen[k+o.label]));arHelp()});
 mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')warn("AR couldn't start. Allow camera access, and on Android check that Google Play Services for AR is installed.")});
