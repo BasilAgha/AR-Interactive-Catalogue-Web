@@ -100,12 +100,15 @@ const P={
  stride:{name:'Stride Pro',kind:'The everyday high-top',accent:'#e0784f',img:'img/stride.jpg',orbit:'-70deg 70deg 112%',
    opts:[{label:'Finish',mat:'M_Sneaker',list:[['Original','#3b2a22','shoe-original'],['Black','#111','shoe-black'],['White','#eee','shoe-white']]}]},
  nexus:{name:'Nexus',kind:'The chronograph',clock:true,accent:'#d9b26f',img:'img/nexus.jpg',orbit:'25deg 75deg 115%',
-   opts:[{label:'Case',mat:'cuerpo',list:[['Original','#777d84','case-original'],['Black','#151515','case-black'],['Gold','#c89b3c','case-gold'],['Silver','#c9ccd1','case-silver']]},
+   opts:[{label:'Case',mat:'cuerpo',dated:true,list:[['Original','#777d84','case-original'],['Black','#151515','case-black'],['Gold','#c89b3c','case-gold'],['Silver','#c9ccd1','case-silver']]},
          {label:'Strap',mat:'correa',list:[['Original','#6b4028','strap-original'],['Black','#151515','strap-black'],['Silver','#c9ccd1','strap-silver']]}]},
  aero:{name:'Aero X1',kind:'Over-ear headphones',accent:'#8fb7d9',img:'img/aero.png',studio:true,orbit:'35deg 75deg 125%',
    opts:[{label:'Finish',mat:'Material.001',list:[['Black','#1b1c20',[.018,.019,.022,1]],['Silver','#c9ccd1',[.55,.57,.6,1]],['Navy','#223253',[.015,.03,.09,1]]]}]}
 };
 const $=id=>document.getElementById(id), mv=$('mv'), chosen={};
+// Raise this when a model or texture changes, so phones don't keep showing an old copy.
+const V='?v=3';
+let shownDay;
 for(const [k,p] of Object.entries(P)){
   $('nav').insertAdjacentHTML('beforeend',`<a href="#${k}">${p.name}</a>`);
   $('items').insertAdjacentHTML('beforeend',`<a class="item${p.studio?' studio':''}" href="#${k}" style="--accent:${p.accent}"><figure><img src="${p.img}" alt=""></figure><div><h2>${p.name}</h2><p>${p.kind}</p><span class="ar">Try with AR</span></div></a>`);
@@ -113,7 +116,24 @@ for(const [k,p] of Object.entries(P)){
 async function apply(o,v){
   const m=mv.model&&mv.model.materials.find(m=>m.name===o.mat); if(!m)return;
   if(Array.isArray(v[2])) m.pbrMetallicRoughness.setBaseColorFactor(v[2]);
-  else m.pbrMetallicRoughness.baseColorTexture.setTexture(await mv.createTexture(`tex/${v[2]}.jpg`));
+  else{
+    const url=o.dated?await withDate(`tex/${v[2]}.jpg${V}`):`tex/${v[2]}.jpg${V}`;
+    m.pbrMetallicRoughness.baseColorTexture.setTexture(await mv.createTexture(url));
+  }
+}
+// Draws today's day of the month into the watch's date window.
+async function withDate(src){
+  const img=new Image(); img.src=src; await img.decode();
+  const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+  const g=c.getContext('2d'); g.drawImage(img,0,0);
+  g.fillStyle='#e9ebe7'; g.beginPath();
+  [[492.5,350.5],[520.5,336],[531,357.5],[505.5,374]].forEach(([x,y])=>g.lineTo(x,y));
+  g.fill();
+  shownDay=new Date().getDate();
+  g.translate(512,354.5); g.rotate(152.7*Math.PI/180);
+  g.fillStyle='#1d1e1c'; g.font='700 23px Archivo,sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(shownDay,0,1);
+  return c.toDataURL('image/jpeg',.92);
 }
 function route(){
   const k=location.hash.slice(1), p=P[k];
@@ -124,7 +144,7 @@ function route(){
   document.documentElement.style.setProperty('--accent',p.accent);
   $('name').textContent=p.name; $('kind').textContent=p.kind;
   mv.animationName=p.clock?'clock':undefined;
-  mv.alt='3D model of '+p.name; mv.src=`models/${k}.glb`;
+  mv.alt='3D model of '+p.name; mv.src=`models/${k}.glb${V}`;
   resetView(); arHelp();
   $('options').replaceChildren(...p.opts.map(o=>{
     const f=document.createElement('fieldset'), key=k+o.label; chosen[key]??=o.list[0];
@@ -155,6 +175,7 @@ function arHelp(){
 function showTime(){
   if(!P[location.hash.slice(1)]?.clock||!mv.loaded||!mv.availableAnimations.includes('clock'))return;
   const d=new Date();
+  if(shownDay&&d.getDate()!==shownDay){shownDay=d.getDate();P.nexus.opts.filter(o=>o.dated).forEach(o=>apply(o,chosen['nexus'+o.label]))}
   mv.currentTime=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+.001;
 }
 setInterval(showTime,200);
