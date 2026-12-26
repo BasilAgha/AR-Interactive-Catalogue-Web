@@ -1,0 +1,3 @@
+Foot tracking: WebAR.rocks.hand, https://github.com/WebAR-rocks/webar.rocks.hand (MIT, see LICENSE).
+WebARRocksHand.js, HandTrackerThreeHelper.js, OneEuroLMStabilizer.js, NN_FOOT_31.json and occluder.glb
+come from that project. three.min.js and GLTFLoader.js are three.js r131 (MIT).
