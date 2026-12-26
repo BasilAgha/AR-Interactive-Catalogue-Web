@@ -1,2 +1,11 @@
-Upload this whole folder to any HTTPS host (for example Netlify Drop or GitHub Pages).
-Open the link on a phone and press "View in AR".
+Atelier: a three-product AR catalogue (Stride Pro, Nexus, Aero X1).
+
+Upload this whole folder to any HTTPS host (for example GitHub Pages or Netlify Drop).
+Open the link on a phone, pick a product and press "View in AR".
+
+iPhone:  opens in Apple's AR Quick Look (use Safari). The chosen finish is carried over.
+Android: Chrome with Google Play Services for AR. The chosen finish is carried over in
+         browser AR; if a phone falls back to Google's Scene Viewer, it shows the original finish.
+Desktop: no AR; the product page shows a QR code that opens it on a phone.
+
+Model sizes are real-world sizes, because AR places them at that size.
