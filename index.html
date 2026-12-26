@@ -99,7 +99,7 @@ legend{float:left;width:100%;margin-bottom:12px;font-size:14px;color:var(--mute)
 const P={
  stride:{name:'Stride Pro',kind:'The everyday high-top',accent:'#e0784f',img:'img/stride.jpg',orbit:'-70deg 70deg 112%',
    opts:[{label:'Finish',mat:'M_Sneaker',list:[['Original','#3b2a22','shoe-original'],['Black','#111','shoe-black'],['White','#eee','shoe-white']]}]},
- nexus:{name:'Nexus',kind:'The chronograph',accent:'#d9b26f',img:'img/nexus.jpg',orbit:'25deg 75deg 115%',
+ nexus:{name:'Nexus',kind:'The chronograph',clock:true,accent:'#d9b26f',img:'img/nexus.jpg',orbit:'25deg 75deg 115%',
    opts:[{label:'Case',mat:'cuerpo',list:[['Original','#777d84','case-original'],['Black','#151515','case-black'],['Gold','#c89b3c','case-gold'],['Silver','#c9ccd1','case-silver']]},
          {label:'Strap',mat:'correa',list:[['Original','#6b4028','strap-original'],['Black','#151515','strap-black'],['Silver','#c9ccd1','strap-silver']]}]},
  aero:{name:'Aero X1',kind:'Over-ear headphones',accent:'#8fb7d9',img:'img/aero.png',studio:true,orbit:'35deg 75deg 125%',
@@ -123,6 +123,7 @@ function route(){
   $('alert').hidden=true; $('noar').hidden=true;
   document.documentElement.style.setProperty('--accent',p.accent);
   $('name').textContent=p.name; $('kind').textContent=p.kind;
+  mv.animationName=p.clock?'clock':undefined;
   mv.alt='3D model of '+p.name; mv.src=`models/${k}.glb`;
   resetView(); arHelp();
   $('options').replaceChildren(...p.opts.map(o=>{
@@ -149,6 +150,15 @@ function arHelp(){
   $('phone').hidden=!show;
   if(show){const q=qrcode(0,'M');q.addData(location.href);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0});}
 }
+// The watch hands show the time on this device. The model's 'clock' animation lasts one day,
+// so the animation time is simply the number of seconds since midnight.
+function showTime(){
+  if(!P[location.hash.slice(1)]?.clock||!mv.loaded||!mv.availableAnimations.includes('clock'))return;
+  const d=new Date();
+  mv.currentTime=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+.001;
+}
+setInterval(showTime,200);
+mv.addEventListener('load',()=>{mv.pause();showTime()});
 // Turning the product: drag, the arrow buttons, or a slow automatic spin.
 let spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches, again='';
 function setSpin(on){spinning=on;mv.autoRotate=on;$('spin').setAttribute('aria-pressed',on)}
