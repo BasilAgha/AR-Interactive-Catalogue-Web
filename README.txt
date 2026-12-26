@@ -10,5 +10,5 @@ Desktop: no AR; the product page shows a QR code that opens it on a phone.
 
 Model sizes are real-world sizes, because AR places them at that size.
 
-Try it on: the headphones follow your head, the watch your wrist and the shoes your feet, using
+Try it on: the headphones follow your head, the watch your wrist and the shoes a foot, using
 the camera. Pictures stay on the device.
