@@ -1,0 +1,2 @@
+engine.js bundles three.js 0.170.0 (MIT) and @mediapipe/tasks-vision 0.10.21 (Apache-2.0).
+wasm/ and models/ are Google MediaPipe files (Apache-2.0).

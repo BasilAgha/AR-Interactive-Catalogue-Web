@@ -50,6 +50,21 @@ legend{float:left;width:100%;margin-bottom:12px;font-size:14px;color:var(--mute)
 .sw button[aria-pressed=true]{border-color:var(--paper);background:#fff1}
 .ar{font:700 18px Archivo,sans-serif;background:var(--accent,#d9b26f);color:var(--ink);border:0;border-radius:40px;padding:18px;width:100%;cursor:pointer}
 .stage .ar{position:absolute;left:16px;right:16px;bottom:16px;width:auto}
+.tryit{font:700 17px Archivo,sans-serif;background:none;color:var(--paper);border:2px solid var(--accent);border-radius:40px;padding:15px;cursor:pointer}
+.tryon{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+.tryon-stage,.tryon-stage video,.tryon-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.tryon-stage video,.tryon-stage canvas{object-fit:cover}
+.tryon-stage.mirror{transform:scaleX(-1)}
+.tryon button{font:600 14px Archivo,sans-serif;color:var(--paper);background:#131a22d9;border:0;border-radius:40px;min-width:44px;height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+.tryon-top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between}
+.tryon-bottom{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+.tryon-bottom p{background:#131a22d9;border-radius:14px;padding:10px 16px;font-size:14px;line-height:1.45;text-align:center;max-width:440px}
+.tryon-bottom p:empty{display:none}
+.tryon-options{display:flex;flex-direction:column;gap:6px;align-items:center}
+.tryon-options div,.tryon-size{display:flex;align-items:center;gap:8px;background:#131a22d9;border-radius:40px;padding:5px 8px 5px 14px;font-size:13px}
+.tryon-size{padding:3px}
+.tryon-options button{width:34px;min-width:34px;height:34px;padding:0;border:2px solid #fff4}
+.tryon-options button[aria-pressed=true]{border:3px solid #fff}
 .hint{color:var(--mute);font-size:14px;line-height:1.5}
 .phone.pulse{animation:pulse 1.2s}
 @keyframes pulse{30%{background:#fff2;box-shadow:0 0 0 10px #fff2}}
@@ -90,6 +105,7 @@ legend{float:left;width:100%;margin-bottom:12px;font-size:14px;color:var(--mute)
   </div>
   <div class="info">
     <div><h2 id="name"></h2><p class="kind" id="kind"></p></div>
+    <button type="button" class="tryit" id="tryit">Try it on with your camera</button>
     <div id="options"></div>
     <p class="hint" id="hint"></p>
     <div class="phone" id="phone" hidden><div id="qr"></div><p class="hint">Scan this with your phone camera to open the same product and place it in your room.</p></div>
@@ -107,7 +123,7 @@ const P={
 };
 const $=id=>document.getElementById(id), mv=$('mv'), chosen={};
 // Raise this when a model or texture changes, so phones don't keep showing an old copy.
-const V='?v=3';
+const V='?v=4';
 let shownDay;
 for(const [k,p] of Object.entries(P)){
   $('nav').insertAdjacentHTML('beforeend',`<a href="#${k}">${p.name}</a>`);
@@ -136,6 +152,7 @@ async function withDate(src){
   return c.toDataURL('image/jpeg',.92);
 }
 function route(){
+  closeTryOn?.();
   const k=location.hash.slice(1), p=P[k];
   $('menu').hidden=!!p; $('product').hidden=!p;
   document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -180,6 +197,33 @@ function showTime(){
 }
 setInterval(showTime,200);
 mv.addEventListener('load',()=>{mv.pause();showTime()});
+// Camera try-on. It is only downloaded when someone asks for it.
+let closeTryOn, opening=false;
+$('tryit').onclick=async()=>{
+  const key=location.hash.slice(1), p=P[key]; if(!p||opening)return;
+  opening=true; $('alert').hidden=true;
+  try{
+    const {openTryOn}=await import(`./lib/tryon/tryon.js${V}`);
+    if(location.hash.slice(1)!==key)return;
+    // Every finish of this product, and which ones are picked now.
+    const all=p.opts.flatMap(o=>o.list.map(v=>({
+      mat:o.mat, label:o.label, title:v[0], swatch:v[1], selected:chosen[key+o.label]===v,
+      color:Array.isArray(v[2])?v[2]:null,
+      texture:async()=>o.dated?withDate(`tex/${v[2]}.jpg${V}`):`tex/${v[2]}.jpg${V}`,
+      choose(){},
+    })));
+    const options=all.filter(o=>o.selected); options.all=all;
+    // Choosing a colour in try-on updates the product page too, without closing try-on.
+    all.forEach(o=>{o.choose=()=>{const g=p.opts.find(x=>x.mat===o.mat); const v=g.list.find(x=>x[0]===o.title); chosen[key+g.label]=v; apply(g,v); syncSwatches()}});
+    mv.autoRotate=false;
+    closeTryOn=openTryOn({id:key,name:p.name,modelUrl:`models/${key}.glb${V}`,options,onClose:()=>{closeTryOn=null;setSpin(spinning)}});
+  }catch(e){console.warn(e);warn("Try-on didn't load. Check your connection and try again.")}
+  finally{opening=false}
+};
+function syncSwatches(){
+  const key=location.hash.slice(1);
+  $('options').querySelectorAll('fieldset').forEach((f,i)=>{const o=P[key].opts[i];f.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',chosen[key+o.label]===o.list[n]))});
+}
 // Turning the product: drag, the arrow buttons, or a slow automatic spin.
 let spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches, again='';
 function setSpin(on){spinning=on;mv.autoRotate=on;$('spin').setAttribute('aria-pressed',on)}

@@ -9,3 +9,6 @@ Android: Chrome with Google Play Services for AR. The chosen finish is carried o
 Desktop: no AR; the product page shows a QR code that opens it on a phone.
 
 Model sizes are real-world sizes, because AR places them at that size.
+
+Try it on: the headphones follow your head, the watch your wrist and the shoes your feet, using
+the camera. Pictures stay on the device.
