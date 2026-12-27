@@ -1,0 +1,2 @@
+Wrist tracking: WebAR.rocks.hand, https://github.com/WebAR-rocks/WebAR.rocks.hand (MIT, see ../foot/LICENSE).
+NN_WRIST_27.json and PoseFlipFilter.js come from that project; the other scripts are in ../foot.

@@ -123,7 +123,7 @@ const P={
 };
 const $=id=>document.getElementById(id), mv=$('mv'), chosen={};
 // Raise this when a model or texture changes, so phones don't keep showing an old copy.
-const V='?v=5';
+const V='?v=6';
 let shownDay;
 for(const [k,p] of Object.entries(P)){
   $('nav').insertAdjacentHTML('beforeend',`<a href="#${k}">${p.name}</a>`);
